@@ -16,27 +16,26 @@ var _ = Describe("Verify RBAC Resources and CA Bundle Configuration: PIPELINES-1
 			operator.ValidateOperatorInstallStatus(sharedClients, store.GetCRNames())
 
 			DeferCleanup(func() {
-				oc.UpdateTektonConfigParam("createRbacResource", "true")
-				oc.UpdateTektonConfigParam("createCABundleConfigMaps", "true")
+				oc.PatchNamespaceSync(true, true)
 			})
 		})
 
 		It("Disable RBAC resource creation: PIPELINES-11-TC01", Label("sanity", "rbac-disable"), func() {
-			oc.UpdateTektonConfigParam("createRbacResource", "true")
+			oc.PatchNamespaceSync(true, true)
 			operator.ValidateRBAC(sharedClients, store.GetCRNames())
 
-			oc.UpdateTektonConfigParam("createRbacResource", "false")
+			oc.PatchNamespaceSync(false, true)
 			operator.ValidateRBACAfterDisable(sharedClients, store.GetCRNames())
 
-			oc.UpdateTektonConfigParam("createRbacResource", "true")
+			oc.PatchNamespaceSync(true, true)
 			operator.ValidateRBAC(sharedClients, store.GetCRNames())
 		})
 
 		It("Independent CA Bundle ConfigMap creation control: PIPELINES-11-TC02", Label("sanity", "cabundle-control"), func() {
-			oc.UpdateTektonConfigParam("createCABundleConfigMaps", "true")
+			oc.PatchNamespaceSync(true, true)
 			operator.ValidateCABundleConfigMaps(sharedClients, store.GetCRNames())
 
-			oc.UpdateTektonConfigParam("createCABundleConfigMaps", "false")
+			oc.PatchNamespaceSync(true, false)
 			operator.ValidateCABundleConfigMaps(sharedClients, store.GetCRNames())
 		})
 	})
